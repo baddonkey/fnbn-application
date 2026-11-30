@@ -14,6 +14,15 @@ class RegisterCommand(ABC):
     def register(self):
         pass
 
+    @staticmethod
+    def getCommand():
+        if "__compiled__" in globals():
+            return sys.executable
+
+        main = Path(__file__).resolve().parent.parent / "main.py"
+
+        return [sys.executable, str(main)]
+
 
 class RegisterWindowsCommand(RegisterCommand):
 
@@ -73,7 +82,7 @@ class RegisterDolphinCommand(RegisterCommand):
         if not "kde" in desktop:
             return
 
-        exe = Path(sys.executable)
+        exe = '"' + '" "'.join(RegisterCommand.getCommand()) + '"'
 
         data_home = Path(
             os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share"
@@ -94,7 +103,7 @@ X-KDE-Priority=TopLevel
 [Desktop Action RenameWithFnbn]
 Name=This file needs a better Name ...
 Icon=edit-rename
-Exec="{exe}" -f %f --dryrun False
+Exec={exe} -f %f --dryrun False
 """,
             encoding="utf-8",
         )
@@ -114,7 +123,7 @@ class RegisterNautilusCommand(RegisterCommand):
         if not "gnome" in desktop:
             return
 
-        exe = shlex.quoate(sys.executable)
+        exe = shlex.join(RegisterCommand.getCommand())
 
         directory = Path.home() / ".local/share/nautilus/scripts"
 

@@ -456,7 +456,7 @@ Page {
                             anchors.fill: parent
                             anchors.margins: 4
                             
-                            color: (cell.selected || tableModel.item_at(cell.row).dirty) ? palette.highlightedText : palette.text
+                            color: (cell.row.selected || tableModel.item_at(cell.row).dirty) ? palette.highlightedText : palette.text
 
                             text: display ?? ""
                             horizontalAlignment: Text.AlignLeft
