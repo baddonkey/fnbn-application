@@ -1,7 +1,10 @@
 from abc import ABC
+import os
 from pathlib import Path
 import platform
+import shlex
 import sys
+
 
 class RegisterCommand(ABC):
 
@@ -10,6 +13,7 @@ class RegisterCommand(ABC):
 
     def register(self):
         pass
+
 
 class RegisterWindowsCommand(RegisterCommand):
 
@@ -29,7 +33,9 @@ class RegisterWindowsCommand(RegisterCommand):
             )
 
         with winreg.CreateKey(winreg.HKEY_CURRENT_USER, VERB_KEY) as verb:
-            winreg.SetValueEx(verb, "", 0, winreg.REG_SZ, "This file needs a better Name ...")
+            winreg.SetValueEx(
+                verb, "", 0, winreg.REG_SZ, "This file needs a better Name ..."
+            )
             winreg.SetValueEx(verb, "MultiSelectModel", 0, winreg.REG_SZ, "Player")
 
             with winreg.CreateKey(verb, "command") as command:
@@ -38,15 +44,95 @@ class RegisterWindowsCommand(RegisterCommand):
                     "",
                     0,
                     winreg.REG_SZ,
-                    #f'"{EXE}" -f "%1" --dryrun False',
-                    f'cmd.exe /d /v:off /s /c "echo Processing... & "{EXE}" -f "%1" --dryrun False & if errorlevel 1 pause"'
+                    # f'"{EXE}" -f "%1" --dryrun False',
+                    f'cmd.exe /d /v:off /s /c "echo Processing... & "{EXE}" -f "%1" --dryrun False & if errorlevel 1 pause"',
                 )
 
 
 class RegisterLinuxCommand(RegisterCommand):
+    def __init__(self):
+        super().__init__()
+
+    def register(self):
+        super().register()
+        RegisterDolphinCommand().register()
+        RegisterNautilusCommand().register()
+
+
+class RegisterDolphinCommand(RegisterCommand):
 
     def __init__(self):
         super().__init__()
+
+    def register(self):
+        super().register()
+
+        desktop = os.environ.get("XDG_CURRENT_DESKTOP", "").lower().split(":")
+
+        # ignore silently if not gnome
+        if not "kde" in desktop:
+            return
+
+        exe = Path(sys.executable)
+
+        data_home = Path(
+            os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share"
+        )
+
+        directory = data_home / "kio/servicemenus"
+        directory.mkdir(parents=True, exist_ok=True)
+
+        target = directory / "fnbn.desktop"
+
+        target.write_text(
+            f"""["Desktop Entry])
+Type=Service
+MimeType=application/octet-stream;
+Actions=RenameWithFnbn;
+X-KDE-Priority=TopLevel
+
+[Desktop Action RenameWithFnbn]
+Name=This file needs a better Name ...
+Icon=edit-rename
+Exec="{exe}" -f %f --dryrun False
+""",
+            encoding="utf-8",
+        )
+
+
+class RegisterNautilusCommand(RegisterCommand):
+
+    def __init__(self):
+        super().__init__()
+
+    def register(self):
+        super().register()
+
+        desktop = os.environ.get("XDG_CURRENT_DESKTOP", "").lower().split(":")
+
+        # ignore silently if not kde
+        if not "gnome" in desktop:
+            return
+
+        exe = shlex.quoate(sys.executable)
+
+        directory = Path.home() / ".local/share/nautilus/scripts"
+
+        directory.mkdir(parents=True, exist_ok=True)
+
+        target = directory / "Rename with FNBN"
+
+        target.write_text(
+            f"""#!/bin/bash
+
+for file in "$@"; do
+    {exe} -f "$file" --dryrun False
+done
+""",
+            encoding="utf-8",
+        )
+
+        target.chmod(0o755)
 
 
 class RegisterOsxCommand(RegisterCommand):
@@ -61,13 +147,10 @@ class RegisterCommandFactory:
         osname = platform.system()
         match osname:
             case "Linux":
-                return RegisterWindowsCommand()
+                return RegisterLinuxCommand()
             case "Windows":
                 return RegisterWindowsCommand()
-            case "Osx":
-                return RegisterWindowsCommand()
+            case "Darwin":
+                return RegisterOsxCommand()
             case _:
-                print("Unknown OS")
-                SystemExit(
-                    f"Unknown OS {osname}. Not supported for command registration."
-                )
+                raise NotImplementedError(f"Unsupported OS: {platform.system()}")
