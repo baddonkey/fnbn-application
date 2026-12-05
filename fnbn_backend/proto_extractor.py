@@ -2,7 +2,7 @@ from abc import ABC
 from pathlib import Path
 import pymupdf
 import ollama
-
+import logging
 
 class TitleExtractorFactory(ABC):
 

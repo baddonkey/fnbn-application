@@ -5,13 +5,28 @@ from pathlib import Path
 import fnbn_backend.proto_extractor as proto_extractor
 from fnbn_backend.settings_cli import SettingsCli
 import fnbn_backend.tikaContent as tikaContent
+import logging
 
+logger = logging.getLogger(__name__)
 
 class BackendCli:
 
     def __init__(self, settings: SettingsCli):
         self.settings = settings
         pass
+
+    def unique_path(self, path: Path) -> Path:
+        if not path.exists():
+            return path
+
+        number = 1
+        while True:
+            candidate = path.with_name(
+                f"{path.stem} ({number}){path.suffix}"
+            )
+            if not candidate.exists():
+                return candidate
+            number += 1
 
     def processFile(self, filename: str, dryRun: str):
 
@@ -60,11 +75,21 @@ class BackendCli:
             )
 
             result = extractor.extract_title(absolute_path)
+
+            logger.info("Extraction result %s", result)
+
             new_title = json.loads(result)["filename"]
+
+            logger.info("New Title %s", result)
+            
             new_absolute_path = (absolute_path.parent / new_title).resolve()
 
+            logging.info("New unique name %s", new_absolute_path)
+
             if dryRun == "False":
-                os.rename(absolute_path, new_absolute_path)
+                new_unqiue_absolute_path = self.unique_path(new_absolute_path)
+                logging.info("New unique name %s", new_unqiue_absolute_path)
+                os.rename(absolute_path, new_unqiue_absolute_path)
 
         except Exception as inst:
             print(inst)

@@ -1,3 +1,4 @@
+import logging
 import argparse
 import sys
 from PySide6.QtQuick import QQuickView
@@ -13,11 +14,29 @@ import fnbn_backend.treemodel as treemodel
 from pathlib import Path
 from PySide6.QtQuickControls2 import QQuickStyle
 from PySide6.QtWidgets import QApplication
-
+from logging.handlers import RotatingFileHandler
 BASE_DIR = Path(__file__).resolve().parent
 
 
 def main() -> int:
+
+    # setup logging
+
+    log_dir = Path.home() / ".fnbn-application"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    log_file = log_dir / "app.log"
+
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s:%(lineno)d %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
+        handlers=[
+            logging.StreamHandler(),  # console
+            RotatingFileHandler(log_file, maxBytes=10 * 1024 * 1024, backupCount=5, encoding="utf-8"),
+        ],
+    )
+
+    logger = logging.getLogger(__name__)
 
     # read args, don't run the frontend in case of a filename given
     parser = argparse.ArgumentParser(
@@ -32,12 +51,10 @@ def main() -> int:
 
     args = parser.parse_args()
 
+    logger.info("Application starting; %s", vars(args))
+
     if args.filename:
-
         settings = Settings(Path.home() / ".fnbn-application" / "settings.json")
-
-        print(f"Fuck: {args.dryrun}")
-
         BackendCli(settings).processFile(args.filename, args.dryrun)
         return
 
