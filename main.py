@@ -42,7 +42,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         "FNBN",
         description="Files Need Better Names",
-        epilog="Processing PDFs and PNGs only so far",
+        epilog="Processing PDFs, JPEGs and PNGs only so far",
     )
 
     parser.add_argument("-f", "--filename")
@@ -73,7 +73,7 @@ def main() -> int:
     # setup main view
     view = QQuickView()
     view.engine().addImportPath(str(BASE_DIR))
-    view.setTitle("FNBN - Files Need Better Names 0.0.1 | PDF- and PNG-only")
+    view.setTitle("FNBN - Files Need Better Names 0.0.1 | PDF-, JPEG- and PNG-only")
     view.setResizeMode(QQuickView.ResizeMode.SizeRootObjectToView)
 
     # setup the left side bar

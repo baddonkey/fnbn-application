@@ -8,7 +8,7 @@ class TitleExtractorFactory(ABC):
 
     def getInstance(
         file_path: str,
-        model: str = "gemma3:4b",
+        model: str = "qwen3-vl:4b-instruct-q8_0",
         dpi: int = 200,
         host: str | None = None,
         prompt: str | None = None,
@@ -21,7 +21,7 @@ class TitleExtractorFactory(ABC):
         match suffix.lower():
             case ".pdf":
                 return PDFTitleExtractor(model, dpi, host, prompt)
-            case ".png":
+            case ".png" | ".jpg" | ".jpeg":
                 return ImageTitleExtractor(model, dpi, host, prompt)
             case _:
                 SystemExit(f"Not supported file format {suffix.lower()}")
@@ -72,7 +72,7 @@ class ImageTitleExtractor(ABC):
 
 class PDFTitleExtractor(ImageTitleExtractor):
 
-    def __init__(self, model="gemma3:4b", dpi=200, host=None, prompt=None):
+    def __init__(self, model="qwen3-vl:4b-instruct-q8_0", dpi=200, host=None, prompt=None):
         super().__init__(model, dpi, host, prompt)
 
     def render_first_page(self, pdf_path: str | Path) -> bytes:

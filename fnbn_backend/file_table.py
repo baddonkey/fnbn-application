@@ -47,6 +47,8 @@ class FileTableModel(QAbstractTableModel):
         "Actions"
     )
 
+    SUPPORTED_EXT = (".pdf", ".png", ".jpg")
+
     def __init__(self, items: list[FileItem] | None = None, parent = None):
         super().__init__(parent)
         self._items = list(items) if items is not None else []
@@ -152,8 +154,7 @@ class FileTableModel(QAbstractTableModel):
             if entry.name.startswith("."):
                 continue
 
-            # for the moment only PDFs
-            if not(entry.name.lower().endswith(".pdf") or entry.name.lower().endswith(".png")):
+            if not entry.name.lower().endswith(self.SUPPORTED_EXT):
                 continue
 
             if entry.is_file():

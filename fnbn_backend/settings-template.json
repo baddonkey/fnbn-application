@@ -1,6 +1,6 @@
 {
     "ollamaUrl": "http://localhost:11434",
-    "modelName": "gemma3:4b",
+    "modelName": "gqwen3-vl:4b-instruct-q8_0",
     "promptName": "Default",
     "prompts":
     [

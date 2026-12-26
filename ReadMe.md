@@ -6,7 +6,7 @@ Rename your files with the help of a LLM.
 ## Setup
 
 ```shell
-pip installe -e .
+pip install -e .
 ```
 
 ## Deploy
